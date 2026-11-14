@@ -1,0 +1,10 @@
+streamlit
+pandas
+geopandas
+pyogrio
+fiona
+folium
+streamlit-folium
+altair
+shapely
+pyproj
