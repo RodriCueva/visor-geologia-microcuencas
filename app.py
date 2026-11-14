@@ -12,6 +12,9 @@ import altair as alt
 from folium.plugins import Fullscreen
 from streamlit_folium import st_folium
 from shapely.geometry import Point
+from preparar_datos import preparar_datos
+preparar_datos()
+
 
 st.set_page_config(page_title='Visor geológico por microcuenca', page_icon='🗺️', layout='wide', initial_sidebar_state='expanded')
 
