@@ -168,6 +168,9 @@ st.markdown('''<style>
 [data-testid="stMetricValue"]{font-size:1.65rem}
 .legend-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.87rem}
 .legend-swatch{width:13px;height:13px;flex:none;border:1px solid #777;border-radius:2px}
+.geo-detail{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.85rem}
+.geo-detail th,.geo-detail td{white-space:normal;overflow-wrap:anywhere;vertical-align:top;padding:8px;border:1px solid rgba(140,150,150,.3)}
+.geo-detail th:nth-child(1){width:8%}.geo-detail th:nth-child(2){width:23%}.geo-detail th:nth-child(3){width:33%}.geo-detail th:nth-child(4){width:7%}.geo-detail th:nth-child(5){width:10%}.geo-detail th:nth-child(6){width:6%}.geo-detail th:nth-child(7){width:7%}.geo-detail th:nth-child(8){width:6%}
 </style>''', unsafe_allow_html=True)
 
 st.title('Visor geológico por microcuenca')
@@ -350,16 +353,19 @@ else:
             with st.expander('Leyenda y distribución', expanded=True):
                 for _,r in resumen.iterrows():
                     st.markdown(f'<div class="legend-row"><span class="legend-swatch" style="background:{r["COLOR"]}"></span><span>{html.escape(r["UNIDAD"])} · <small>{html.escape(r["ETIQUETA"])} · {html.escape(r["FUENTE"])}</small> — <b>{r["PORC_MICRO"]:.2f}%</b></span></div>',unsafe_allow_html=True)
-            tabla = resumen[['ETIQUETA','UNIDAD','LITOLOGIA','ESCALA','FUENTE','N_POLIGONOS','AREA_KM2','PORC_MICRO']].rename(columns={
-                'ETIQUETA':'Etiqueta','UNIDAD':'Unidad geológica','LITOLOGIA':'Litología',
-                'ESCALA':'Escala','FUENTE':'Fuente','N_POLIGONOS':'N.º polígonos',
-                'AREA_KM2':'Área (km²)','PORC_MICRO':'% microcuenca'})
-            st.dataframe(tabla, hide_index=True, use_container_width=True,
-                         height=min(350,38*(len(tabla)+1)),
-                         column_config={'Área (km²)':st.column_config.NumberColumn(format='%.4f'),
-                                        '% microcuenca':st.column_config.NumberColumn(format='%.2f')})
-            st.download_button('Descargar distribución CSV', data=tabla.to_csv(index=False).encode('utf-8-sig'),
-                               file_name=f'geologia_micro_{mid}.csv', mime='text/csv',use_container_width=True)
+    if not resumen.empty:
+        st.markdown('#### Detalle de unidades geológicas')
+        st.caption('Distribución por unidad, litología y fuente cartográfica.')
+        tabla = resumen[['ETIQUETA','UNIDAD','LITOLOGIA','ESCALA','FUENTE','N_POLIGONOS','AREA_KM2','PORC_MICRO']].rename(columns={
+            'ETIQUETA':'Etiqueta','UNIDAD':'Unidad geológica','LITOLOGIA':'Litología',
+            'ESCALA':'Escala','FUENTE':'Fuente','N_POLIGONOS':'N.º polígonos',
+            'AREA_KM2':'Área (km²)','PORC_MICRO':'% microcuenca'})
+        vista = tabla.copy()
+        vista['Área (km²)'] = vista['Área (km²)'].map(lambda x: f'{x:.4f}')
+        vista['% microcuenca'] = vista['% microcuenca'].map(lambda x: f'{x:.2f}')
+        st.markdown(vista.to_html(index=False, escape=True, classes='geo-detail'), unsafe_allow_html=True)
+        st.download_button('Descargar distribución CSV', data=tabla.to_csv(index=False).encode('utf-8-sig'),
+                           file_name=f'geologia_micro_{mid}.csv', mime='text/csv',use_container_width=True)
 
     with st.expander('Información técnica y control de calidad', expanded=False):
         st.write('Fuente cartográfica: INGEMMET 1:50 000 y 1:100 000. Las áreas se calcularon a partir de intersecciones en EPSG:32718.')
